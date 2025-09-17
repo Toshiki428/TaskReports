@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+リスト画面用メニューファイル
+
+ファイル名=menu_options_list.xml
+-->
+<menu xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menuTitle"
+        android:title="@string/category_all"
+        app:showAsAction="always">
+
+        <menu>
+            <item
+                android:id="@+id/categoryAll"
+                android:title="@string/category_all"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryImplementation"
+                android:title="@string/category_implementation"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryMeeting"
+                android:title="@string/category_meeting"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryDocumentation"
+                android:title="@string/category_documentation"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryCustomerSupport"
+                android:title="@string/category_customer_support"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryDesign"
+                android:title="@string/category_design"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/categoryOther"
+                android:title="@string/category_other"
+                app:showAsAction="never" />
+        </menu>
+    </item>
+
+</menu>

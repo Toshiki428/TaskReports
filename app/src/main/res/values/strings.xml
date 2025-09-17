@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">作業報告</string>
+
+    <!--  リスト画面：メニュー  -->
+    <string name="category_all">全カテゴリ</string>
+    <string name="category_implementation">実装</string>
+    <string name="category_meeting">打ち合わせ</string>
+    <string name="category_documentation">資料作成</string>
+    <string name="category_customer_support">顧客対応</string>
+    <string name="category_design">設計</string>
+    <string name="category_other">その他</string>
+
 </resources>
