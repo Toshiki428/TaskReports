@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+詳細画面用メニューファイル
+
+ファイル名=menu_options_detail.xml
+-->
+<menu xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/editButton"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="@string/button_edit"
+        app:showAsAction="always" />
+</menu>

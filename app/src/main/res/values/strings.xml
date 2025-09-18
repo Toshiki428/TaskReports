@@ -1,6 +1,15 @@
 <resources>
     <string name="app_name">作業報告</string>
 
+    <!--  詳細画面：ページタイトル  -->
+    <string name="page_title_detail">作業報告詳細</string>
+
+    <!--  詳細画面：項目ラベル  -->
+    <string name="label_date">作業年月日:</string>
+    <string name="label_time">作業時刻:</string>
+    <string name="label_content">作業内容:</string>
+    <string name="label_category">作業種類:</string>
+
     <!--  リスト画面：メニュー  -->
     <string name="category_all">全カテゴリ</string>
     <string name="category_implementation">実装</string>
@@ -9,5 +18,8 @@
     <string name="category_customer_support">顧客対応</string>
     <string name="category_design">設計</string>
     <string name="category_other">その他</string>
+
+    <!--  詳細画面：メニュー  -->
+    <string name="button_edit">編集</string>
 
 </resources>
