@@ -4,9 +4,14 @@
     <!--  詳細画面：ページタイトル  -->
     <string name="page_title_detail">作業報告詳細</string>
 
-    <!--  詳細画面：項目ラベル  -->
+    <!--  編集画面：ページタイトル  -->
+    <string name="page_title_edit">作業報告編集</string>
+
+    <!--  詳細画面・編集画面：項目ラベル  -->
     <string name="label_date">作業年月日:</string>
     <string name="label_time">作業時刻:</string>
+    <string name="label_time_from">作業開始時刻:</string>
+    <string name="label_time_to">作業終了時刻:</string>
     <string name="label_content">作業内容:</string>
     <string name="label_category">作業種類:</string>
 
@@ -22,4 +27,7 @@
     <!--  詳細画面：メニュー  -->
     <string name="button_edit">編集</string>
 
+    <!--  編集画面：メニュー  -->
+    <string name="button_save">保存</string>
+    <string name="button_delete">削除</string>
 </resources>
