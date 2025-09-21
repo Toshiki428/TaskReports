@@ -64,7 +64,8 @@ class ReportListFragment : Fragment() {
         _fragmentReportListBinding.rvReport.adapter = _adapter
 
         lifecycleScope.launch {
-            createRecyclerView()
+            changeMenuTitle(null)
+            createRecyclerView(null)
         }
     }
 
@@ -76,12 +77,28 @@ class ReportListFragment : Fragment() {
     /**
      * リスト表示用のデータを生成するメソッド。
      */
-    private fun createRecyclerView() {
+    private fun createRecyclerView(listCategory: CategoryMode?) {
         _collectingJob?.cancel()
+        _reportListViewModel.switchReportList(listCategory)
         _collectingJob = lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 _reportListViewModel.reportListFlow.collect(ReportListCollector())
             }
+        }
+    }
+
+    /**
+     * メニューのタイトル文字列を選択したリストの種類に合わせて変更するメソッド。
+     */
+    private fun changeMenuTitle(listCategory: CategoryMode?) {
+        val menu = _fragmentReportListBinding.tbMain.getMenu()
+        val menuTitle = menu.findItem(R.id.menuTitle)
+        if (listCategory == null) {
+            menuTitle.setTitle(R.string.category_all)
+        }
+        else{
+            val categoryId = listCategory.toStringResId()
+            menuTitle.setTitle(categoryId)
         }
     }
 
@@ -164,7 +181,39 @@ class ReportListFragment : Fragment() {
      */
     private inner class MenuItemClickListener: Toolbar.OnMenuItemClickListener {
         override fun onMenuItemClick(item: MenuItem): Boolean {
-            // TODO: 絞り込みの処理を追加
+            var returnValue = true
+            var listCategory: CategoryMode? = null
+            when (item.itemId) {
+                R.id.categoryAll -> {
+                    listCategory = null
+                }
+                R.id.categoryImplementation -> {
+                    listCategory = CategoryMode.IMPLEMENTATION
+                }
+                R.id.categoryMeeting -> {
+                    listCategory = CategoryMode.MEETING
+                }
+                R.id.categoryDocumentation -> {
+                    listCategory = CategoryMode.DOCUMENTATION
+                }
+                R.id.categoryCustomerSupport -> {
+                    listCategory = CategoryMode.CUSTOMER_SUPPORT
+                }
+                R.id.categoryDesign -> {
+                    listCategory = CategoryMode.DESIGN
+                }
+                R.id.categoryOther -> {
+                    listCategory = CategoryMode.OTHER
+                }
+                else -> {
+                    returnValue = false
+                }
+            }
+
+            if (returnValue) {
+                changeMenuTitle(listCategory)
+                createRecyclerView(listCategory)
+            }
             return false
         }
     }

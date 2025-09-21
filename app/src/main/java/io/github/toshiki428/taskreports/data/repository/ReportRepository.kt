@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.data.local.Report
 import java.time.LocalDate
@@ -18,7 +19,7 @@ import java.time.LocalTime
  */
 class ReportRepository(application: Application) {
     @SuppressLint("NewApi") // 警告抑制
-    fun getAllReportsFlow(): Flow<List<Report>> {
+    fun getReportsFlow(listCategory: CategoryMode?): Flow<List<Report>> {
         // TODO: 後でRoomやDataStoreの実装に置き換える
         val mockReports = listOf(
             Report(
@@ -73,8 +74,17 @@ class ReportRepository(application: Application) {
             )
         )
 
-        return flow {
+        val reportsFlow = flow {
             emit(mockReports)
+        }
+
+        return reportsFlow.map { reports ->
+            if (listCategory == null) {
+                reports
+            }
+            else {
+                reports.filter { it.category == listCategory }
+            }
         }
     }
 
