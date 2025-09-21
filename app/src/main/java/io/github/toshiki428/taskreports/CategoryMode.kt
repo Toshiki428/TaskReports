@@ -34,3 +34,14 @@ enum class CategoryMode(val id: Int) {
      */
     OTHER(6)
 }
+
+fun CategoryMode.toStringResId(): Int {
+    return when(this) {
+        CategoryMode.IMPLEMENTATION -> R.string.category_implementation
+        CategoryMode.MEETING -> R.string.category_meeting
+        CategoryMode.DOCUMENTATION -> R.string.category_documentation
+        CategoryMode.CUSTOMER_SUPPORT -> R.string.category_customer_support
+        CategoryMode.DESIGN -> R.string.category_design
+        CategoryMode.OTHER -> R.string.category_other
+    }
+}
