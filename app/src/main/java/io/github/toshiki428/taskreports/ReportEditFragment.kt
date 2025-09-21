@@ -7,9 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import io.github.toshiki428.taskreports.ui.ReportEditViewModel
+import io.github.toshiki428.taskreports.ui.ReportViewModelFactory
 
 class ReportEditFragment : Fragment() {
-    private val _reportEditViewModel: ReportEditViewModel by viewModels()
+    private val _reportEditViewModel: ReportEditViewModel by viewModels() {
+        ReportViewModelFactory(requireActivity().application)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
