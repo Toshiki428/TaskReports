@@ -41,6 +41,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.threetenabp)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.legacy.support.v4)
     implementation(libs.androidx.lifecycle.livedata.ktx)
