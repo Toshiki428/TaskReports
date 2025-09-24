@@ -6,6 +6,8 @@
 
     <!--  編集画面：ページタイトル  -->
     <string name="page_title_edit">作業報告編集</string>
+    <!--  登録画面：ページタイトル  -->
+    <string name="page_title_insert">作業報告登録</string>
 
     <!--  詳細画面・編集画面：項目ラベル  -->
     <string name="label_date">作業年月日:</string>
