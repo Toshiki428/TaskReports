@@ -1,6 +1,8 @@
 package io.github.toshiki428.taskreports
 
 import android.annotation.SuppressLint
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -9,12 +11,16 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.DatePicker
+import android.widget.TimePicker
 import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import io.github.toshiki428.taskreports.databinding.FragmentReportEditBinding
 import io.github.toshiki428.taskreports.ui.ReportEditViewModel
 import io.github.toshiki428.taskreports.ui.ReportViewModelFactory
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 class ReportEditFragment : Fragment() {
@@ -60,6 +66,14 @@ class ReportEditFragment : Fragment() {
         _fragmentReportEditBinding.editToolbar.setNavigationOnClickListener(MenuNavigationOnClickListener())
         _fragmentReportEditBinding.editToolbar.setOnMenuItemClickListener(MenuItemClickListener())
 
+        _fragmentReportEditBinding.editDateEditText.setOnClickListener(ShowDatePickerDialogClickListener())
+        _fragmentReportEditBinding.editTimeFromEditText.setOnClickListener(
+            ShowTimePickerDialogClickListener(_fragmentReportEditBinding.editTimeFromEditText.id)
+        )
+        _fragmentReportEditBinding.editTimeToEditText.setOnClickListener(
+            ShowTimePickerDialogClickListener(_fragmentReportEditBinding.editTimeToEditText.id)
+        )
+
         // TODO: modeは前画面によって変える
         _reportEditViewModel.mode = MODE_EDIT
         _reportEditViewModel.id = 1L
@@ -68,13 +82,10 @@ class ReportEditFragment : Fragment() {
             _reportEditViewModel.prepareReport()
             val report = _reportEditViewModel.report
 
-            @SuppressLint("NewApi") // 警告抑制
             if (report != null) {
-                val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
-                _fragmentReportEditBinding.editDateEditText.setText(report.date.format(dateFormatter))
-                val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-                _fragmentReportEditBinding.editTimeFromEditText.setText(report.timeFrom.format(timeFormatter))
-                _fragmentReportEditBinding.editTimeToEditText.setText(report.timeTo.format(timeFormatter))
+                setDateEditText(report.date)
+                setTimeFromEditText(report.timeFrom)
+                setTimeToEditText(report.timeTo)
                 val categoryId = report.category.toStringResId()
                 _fragmentReportEditBinding.editCategoryAutoComplete.setText(getString(categoryId), false)
                 _fragmentReportEditBinding.editContentEditText.setText(report.content)
@@ -87,6 +98,24 @@ class ReportEditFragment : Fragment() {
                 deleteMenu.isVisible = false
             }
         }
+    }
+
+    @SuppressLint("NewApi") // 警告抑制
+    private fun setDateEditText(date: LocalDate) {
+        val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
+        _fragmentReportEditBinding.editDateEditText.setText(date.format(dateFormatter))
+    }
+
+    @SuppressLint("NewApi")
+    private fun setTimeFromEditText(time: LocalTime) {
+        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        _fragmentReportEditBinding.editTimeFromEditText.setText(time.format(timeFormatter))
+    }
+
+    @SuppressLint("NewApi")
+    private fun setTimeToEditText(time: LocalTime) {
+        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        _fragmentReportEditBinding.editTimeToEditText.setText(time.format(timeFormatter))
     }
 
     /**
@@ -105,6 +134,68 @@ class ReportEditFragment : Fragment() {
         override fun onMenuItemClick(item: MenuItem): Boolean {
             // TODO: メニューが選択された時の処理を追記する
             return false
+        }
+    }
+
+    private inner class ShowDatePickerDialogClickListener: View.OnClickListener {
+        override fun onClick(view: View) {
+            @SuppressLint("NewApi")
+            val dialog = DatePickerDialog(
+                requireContext(),
+                DatePickerDialogDateSetListener(),
+                _reportEditViewModel.tempDate.year,
+                _reportEditViewModel.tempDate.monthValue - 1,
+                _reportEditViewModel.tempDate.dayOfMonth
+            )
+            dialog.show()
+        }
+    }
+
+    private inner class DatePickerDialogDateSetListener: DatePickerDialog.OnDateSetListener {
+        override fun onDateSet(view: DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
+            @SuppressLint("NewApi")
+            val selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+            _reportEditViewModel.onDateSelected(selectedDate)
+
+            setDateEditText(_reportEditViewModel.tempDate)
+        }
+    }
+
+    private inner class ShowTimePickerDialogClickListener(private val viewId: Int): View.OnClickListener {
+        @SuppressLint("NewApi")
+        override fun onClick(view: View) {
+            val tempTime = when(viewId) {
+                R.id.editTimeFromEditText -> _reportEditViewModel.tempTimeFrom
+                else -> _reportEditViewModel.tempTimeTo
+            }
+
+            val currentTime = tempTime ?: LocalTime.now()
+
+            val dialog = TimePickerDialog(
+                requireContext(),
+                TimePickerDialogDateSetListener(viewId),
+                currentTime.hour,
+                currentTime.minute,
+                true
+            )
+            dialog.show()
+        }
+    }
+
+    private inner class TimePickerDialogDateSetListener(private val viewId: Int): TimePickerDialog.OnTimeSetListener {
+        override fun onTimeSet(view: TimePicker?, hourOfDay: Int, minute: Int) {
+            @SuppressLint("NewApi")
+            val selectedTime = LocalTime.of(hourOfDay, minute)
+            when (viewId) {
+                R.id.editTimeFromEditText -> {
+                    _reportEditViewModel.onTimeFromSelected(selectedTime)
+                    setTimeFromEditText(selectedTime)
+                }
+                else -> {
+                    _reportEditViewModel.onTimeToSelected(selectedTime)
+                    setTimeToEditText(selectedTime)
+                }
+            }
         }
     }
 }
