@@ -3,6 +3,7 @@ package io.github.toshiki428.taskreports.ui
 import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import io.github.toshiki428.taskreports.MODE_INSERT
+import io.github.toshiki428.taskreports.R
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.data.repository.ReportRepository
 import java.time.LocalDate
@@ -19,6 +20,9 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     var tempTimeFrom: LocalTime? = null
     @SuppressLint("NewApi")
     var tempTimeTo: LocalTime? = null
+
+    var logicTimeFromError: Int? = null
+    var logicTimeToError: Int? = null
 
     /**
      * 主キーに該当する作業報告を取得するメソッド。
@@ -54,6 +58,8 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      */
     fun onDateSelected(date: LocalDate) {
         tempDate = date
+        validateTimeFrom()
+        validateTimeTo()
     }
 
     /**
@@ -61,6 +67,8 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      */
     fun onTimeFromSelected(time: LocalTime) {
         tempTimeFrom = time
+        validateTimeFrom()
+        validateTimeTo()
     }
 
     /**
@@ -68,5 +76,45 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      */
     fun onTimeToSelected(time: LocalTime) {
         tempTimeTo = time
+        validateTimeTo()
     }
+
+    @SuppressLint("NewApi")
+    private fun validateTimeFrom() {
+        logicTimeFromError = null
+        val now = LocalTime.now()
+        val today = LocalDate.now()
+
+        if (tempTimeFrom != null) {
+            val timeFrom = tempTimeFrom!!
+            if (tempDate.isEqual(today)) {
+                if (timeFrom.isAfter(now)) {
+                    logicTimeFromError = R.string.error_time_from_in_future
+                }
+            }
+        }
+    }
+
+    @SuppressLint("NewApi")
+    private fun validateTimeTo() {
+        logicTimeToError = null
+        val now = LocalTime.now()
+        val today = LocalDate.now()
+
+        if (tempTimeTo != null) {
+            val timeTo = tempTimeTo!!
+            if (tempDate.isEqual(today)) {
+                if (timeTo.isAfter(now)) {
+                    logicTimeToError = R.string.error_time_from_in_future
+                }
+            }
+
+            if (tempTimeFrom != null) {
+                if (timeTo.isBefore(tempTimeFrom)) {
+                    logicTimeToError = R.string.error_time_to_before_from
+                }
+            }
+        }
+    }
+
 }

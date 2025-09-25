@@ -21,6 +21,7 @@ import io.github.toshiki428.taskreports.ui.ReportEditViewModel
 import io.github.toshiki428.taskreports.ui.ReportViewModelFactory
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class ReportEditFragment : Fragment() {
@@ -118,6 +119,25 @@ class ReportEditFragment : Fragment() {
         _fragmentReportEditBinding.editTimeToEditText.setText(time.format(timeFormatter))
     }
 
+    private fun updateErrorMessage() {
+        val logicTimeFromError = _reportEditViewModel.logicTimeFromError
+        val logicTimeToError = _reportEditViewModel.logicTimeToError
+        if (logicTimeFromError != null) {
+            _fragmentReportEditBinding.editTimeFromLayout.error = getString(logicTimeFromError)
+        }
+        else {
+            _fragmentReportEditBinding.editTimeFromLayout.error = null
+            _fragmentReportEditBinding.editTimeFromLayout.isErrorEnabled = false
+        }
+        if (logicTimeToError != null) {
+            _fragmentReportEditBinding.editTimeToLayout.error = getString(logicTimeToError)
+        }
+        else {
+            _fragmentReportEditBinding.editTimeToLayout.error = null
+            _fragmentReportEditBinding.editTimeToLayout.isErrorEnabled = false
+        }
+    }
+
     /**
      * Toolbar上のナビゲーションアイコンがクリックされた時のリスナクラス。
      */
@@ -138,6 +158,7 @@ class ReportEditFragment : Fragment() {
     }
 
     private inner class ShowDatePickerDialogClickListener: View.OnClickListener {
+        @SuppressLint("NewApi")
         override fun onClick(view: View) {
             @SuppressLint("NewApi")
             val dialog = DatePickerDialog(
@@ -147,6 +168,9 @@ class ReportEditFragment : Fragment() {
                 _reportEditViewModel.tempDate.monthValue - 1,
                 _reportEditViewModel.tempDate.dayOfMonth
             )
+            val today = LocalDate.now()
+            val todayMillis = today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            dialog.datePicker.maxDate = todayMillis
             dialog.show()
         }
     }
@@ -158,6 +182,7 @@ class ReportEditFragment : Fragment() {
             _reportEditViewModel.onDateSelected(selectedDate)
 
             setDateEditText(_reportEditViewModel.tempDate)
+            updateErrorMessage()
         }
     }
 
@@ -196,6 +221,8 @@ class ReportEditFragment : Fragment() {
                     setTimeToEditText(selectedTime)
                 }
             }
+
+            updateErrorMessage()
         }
     }
 }

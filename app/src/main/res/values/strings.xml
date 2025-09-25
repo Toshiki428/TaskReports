@@ -17,6 +17,10 @@
     <string name="label_content">作業内容:</string>
     <string name="label_category">作業種類:</string>
 
+    <!--  編集画面：エラーメッセージ  -->
+    <string name="error_time_from_in_future">現在時刻より未来の時間は設定できません。</string>
+    <string name="error_time_to_before_from">終了時間は開始時間より前に設定できません。</string>
+
     <!--  リスト画面：メニュー  -->
     <string name="category_all">全カテゴリ</string>
     <string name="category_implementation">実装</string>
