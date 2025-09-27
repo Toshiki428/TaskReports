@@ -7,5 +7,6 @@ const val DATABASE_NAME = "task_reports.db"
 const val DATABASE_VERSION = 1
 
 const val BUNDLE_KEY_ID = "reportId"
+const val BUNDLE_KEY_MODE = "mode"
 
 const val BACKSTACK_ID_LIST = "ReportList"

@@ -75,9 +75,8 @@ class ReportEditFragment : Fragment() {
             ShowTimePickerDialogClickListener(_fragmentReportEditBinding.editTimeToEditText.id)
         )
 
-        // TODO: modeは前画面によって変える
-        _reportEditViewModel.mode = MODE_EDIT
-        _reportEditViewModel.id = 1L
+        _reportEditViewModel.mode = arguments?.getInt(BUNDLE_KEY_MODE) ?: MODE_INSERT
+        _reportEditViewModel.id = arguments?.getLong(BUNDLE_KEY_ID) ?: 0L
 
         setDateEditText(_reportEditViewModel.tempDate)
 

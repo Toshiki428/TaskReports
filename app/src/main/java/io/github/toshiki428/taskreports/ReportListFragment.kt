@@ -164,7 +164,15 @@ class ReportListFragment : Fragment() {
      */
     private inner class FabAddClickListener: View.OnClickListener {
         override fun onClick(view: View) {
-            // TODO: 画面遷移の処理を追加
+            val bundle = Bundle()
+            bundle.putInt(BUNDLE_KEY_MODE, MODE_INSERT)
+            bundle.putLong(BUNDLE_KEY_ID, 0)
+            val manager = getParentFragmentManager()
+            val transaction = manager.beginTransaction()
+            transaction.setReorderingAllowed(true)
+            transaction.addToBackStack(BACKSTACK_ID_LIST)
+            transaction.replace(R.id.main, ReportEditFragment::class.java, bundle)
+            transaction.commit()
         }
     }
 
