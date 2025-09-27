@@ -10,3 +10,4 @@ const val BUNDLE_KEY_ID = "reportId"
 const val BUNDLE_KEY_MODE = "mode"
 
 const val BACKSTACK_ID_LIST = "ReportList"
+const val BACKSTACK_ID_DETAIL = "ReportDetail"

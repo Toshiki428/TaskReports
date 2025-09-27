@@ -80,8 +80,22 @@ class ReportDetailFragment : Fragment() {
      */
     private inner class MenuItemClickListener: Toolbar.OnMenuItemClickListener {
         override fun onMenuItemClick(item: MenuItem): Boolean {
-            // TODO: メニューが選択された時の処理を追記する
-            return false
+            var returnVal = true
+            when (item.itemId) {
+                R.id.editButton -> {
+                    val bundle = Bundle()
+                    bundle.putInt(BUNDLE_KEY_MODE, MODE_EDIT)
+                    bundle.putLong(BUNDLE_KEY_ID, _reportDetailViewModel.id)
+                    val manager = getParentFragmentManager()
+                    val transaction = manager.beginTransaction()
+                    transaction.setReorderingAllowed(true)
+                    transaction.addToBackStack(BACKSTACK_ID_DETAIL)
+                    transaction.replace(R.id.main, ReportEditFragment::class.java, bundle)
+                    transaction.commit()
+                }
+                else -> returnVal = false
+            }
+            return returnVal
         }
     }
 }
