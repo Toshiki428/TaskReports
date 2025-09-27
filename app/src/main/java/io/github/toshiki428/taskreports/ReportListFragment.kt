@@ -146,6 +146,7 @@ class ReportListFragment : Fragment() {
             val categoryId = item.category.toStringResId()
             holder.listRowCategory.text = holder.itemView.context.getString(categoryId)
             holder.listRowContent.text = item.content.take(15)
+            holder.listRowContent.tag = item.id
         }
 
         override fun getItemCount(): Int {
@@ -172,7 +173,17 @@ class ReportListFragment : Fragment() {
      */
     private inner class ListItemClickListener: View.OnClickListener {
         override fun onClick(view: View) {
-            // TODO: 画面遷移の処理を追加
+            val listRowContent: TextView = view.findViewById(R.id.listRowContent)
+            val idNo = listRowContent.tag as Long
+            val bundle = Bundle()
+            bundle.putLong(BUNDLE_KEY_ID, idNo)
+
+            val manager = getParentFragmentManager()
+            val transaction = manager.beginTransaction()
+            transaction.setReorderingAllowed(true)
+            transaction.addToBackStack(BACKSTACK_ID_LIST)
+            transaction.replace(R.id.main, ReportDetailFragment::class.java, bundle)
+            transaction.commit()
         }
     }
 

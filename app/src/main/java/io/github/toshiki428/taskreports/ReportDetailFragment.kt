@@ -42,7 +42,8 @@ class ReportDetailFragment : Fragment() {
         _fragmentReportDetailBinding.detailToolbar.setNavigationOnClickListener(MenuNavigationOnClickListener())
         _fragmentReportDetailBinding.detailToolbar.setOnMenuItemClickListener(MenuItemClickListener())
 
-        _reportDetailViewModel.id = 1L
+        _reportDetailViewModel.id = arguments?.getLong(BUNDLE_KEY_ID) ?: 0L
+
         lifecycleScope.launch {
             _reportDetailViewModel.prepareReport()
             val report = _reportDetailViewModel.report
