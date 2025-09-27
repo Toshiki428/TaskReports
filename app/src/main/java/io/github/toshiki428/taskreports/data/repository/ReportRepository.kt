@@ -71,4 +71,13 @@ class ReportRepository(application: Application) {
         return result
     }
 
+    suspend fun deleteReport(report: Report): Boolean {
+        val reportDAO = _db.reportDAO()
+        var result = false
+
+        if (reportDAO.delete(report) == 1) {
+            result = true
+        }
+        return result
+    }
 }

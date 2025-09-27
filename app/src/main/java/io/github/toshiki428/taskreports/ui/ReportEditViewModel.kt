@@ -71,8 +71,10 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     /**
      * 作業報告削除メソッド
      */
-    fun deleteReport(): Boolean {
-        // TODO: Repositoryの削除メソッドを呼び出す
+    suspend fun deleteReport(): Boolean {
+        if (report != null) {
+            return _repository.deleteReport(report!!)
+        }
         return false
     }
 

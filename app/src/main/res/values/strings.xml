@@ -24,6 +24,7 @@
     <string name="error_field_required_time_to">作業終了時刻を入力してください。</string>
     <string name="error_field_required_category">作業種類を入力してください。</string>
     <string name="error_field_required_content">作業内容を入力してください</string>
+    <string name="error_delete">タスク情報の削除に失敗しました。</string>
 
     <!--  リスト画面：メニュー  -->
     <string name="category_all">全カテゴリ</string>
@@ -40,4 +41,10 @@
     <!--  編集画面：メニュー  -->
     <string name="button_save">保存</string>
     <string name="button_delete">削除</string>
+
+    <!--  削除確認ダイアログ  -->
+    <string name="dialog_delete_title">確認！</string>
+    <string name="dialog_delete_message">本当に削除しますか？</string>
+    <string name="dialog_button_yes">はい</string>
+    <string name="dialog_button_no">いいえ</string>
 </resources>

@@ -199,7 +199,9 @@ class ReportEditFragment : Fragment() {
                     }
                 }
                 R.id.deleteButton -> {
-                    // TODO: 削除確認ダイアログを表示、リスト画面に戻る
+                    val dialog = DeleteDialogFragment(_reportEditViewModel)
+                    val manager = getParentFragmentManager()
+                    dialog.show(manager, "DeleteDialogFragment")
                 }
                 else -> {
                     returnVal = false
