@@ -1,5 +1,7 @@
 package io.github.toshiki428.taskreports
 
+import android.content.Context
+
 /**
  * 作業の種類を表すenumクラス。
  */
@@ -43,5 +45,17 @@ fun CategoryMode.toStringResId(): Int {
         CategoryMode.CUSTOMER_SUPPORT -> R.string.category_customer_support
         CategoryMode.DESIGN -> R.string.category_design
         CategoryMode.OTHER -> R.string.category_other
+    }
+}
+
+fun toCategoryMode(displayName: String, context: Context): CategoryMode? {
+    return when(displayName) {
+        context.getString(R.string.category_implementation) -> CategoryMode.IMPLEMENTATION
+        context.getString(R.string.category_meeting) -> CategoryMode.MEETING
+        context.getString(R.string.category_documentation) -> CategoryMode.DOCUMENTATION
+        context.getString(R.string.category_customer_support) -> CategoryMode.CUSTOMER_SUPPORT
+        context.getString(R.string.category_design) -> CategoryMode.DESIGN
+        context.getString(R.string.category_other) -> CategoryMode.OTHER
+        else -> null
     }
 }

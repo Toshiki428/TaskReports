@@ -79,6 +79,8 @@ class ReportEditFragment : Fragment() {
         _reportEditViewModel.mode = MODE_EDIT
         _reportEditViewModel.id = 1L
 
+        setDateEditText(_reportEditViewModel.tempDate)
+
         lifecycleScope.launch {
             _reportEditViewModel.prepareReport()
             val report = _reportEditViewModel.report
@@ -121,20 +123,47 @@ class ReportEditFragment : Fragment() {
 
     private fun updateErrorMessage() {
         val logicTimeFromError = _reportEditViewModel.logicTimeFromError
-        val logicTimeToError = _reportEditViewModel.logicTimeToError
+        val requiredTimeFromError = _reportEditViewModel.requiredTimeFromError
         if (logicTimeFromError != null) {
             _fragmentReportEditBinding.editTimeFromLayout.error = getString(logicTimeFromError)
+        }
+        else if (requiredTimeFromError != null) {
+            _fragmentReportEditBinding.editTimeFromLayout.error = getString(requiredTimeFromError)
         }
         else {
             _fragmentReportEditBinding.editTimeFromLayout.error = null
             _fragmentReportEditBinding.editTimeFromLayout.isErrorEnabled = false
         }
+
+        val logicTimeToError = _reportEditViewModel.logicTimeToError
+        val requiredTimeToError = _reportEditViewModel.requiredTimeToError
         if (logicTimeToError != null) {
             _fragmentReportEditBinding.editTimeToLayout.error = getString(logicTimeToError)
+        }
+        else if (requiredTimeToError != null) {
+            _fragmentReportEditBinding.editTimeToLayout.error = getString(requiredTimeToError)
         }
         else {
             _fragmentReportEditBinding.editTimeToLayout.error = null
             _fragmentReportEditBinding.editTimeToLayout.isErrorEnabled = false
+        }
+
+        val categoryError = _reportEditViewModel.requiredCategoryError
+        if (categoryError != null) {
+            _fragmentReportEditBinding.editCategoryLayout.error = getString(categoryError)
+        }
+        else {
+            _fragmentReportEditBinding.editCategoryLayout.error = null
+            _fragmentReportEditBinding.editCategoryLayout.isErrorEnabled = false
+        }
+
+        val contentError = _reportEditViewModel.requiredContentError
+        if (contentError != null) {
+            _fragmentReportEditBinding.editContentLayout.error = getString(contentError)
+        }
+        else {
+            _fragmentReportEditBinding.editContentLayout.error = null
+            _fragmentReportEditBinding.editContentLayout.isErrorEnabled = false
         }
     }
 
@@ -152,8 +181,31 @@ class ReportEditFragment : Fragment() {
      */
     private inner class MenuItemClickListener: Toolbar.OnMenuItemClickListener {
         override fun onMenuItemClick(item: MenuItem): Boolean {
-            // TODO: メニューが選択された時の処理を追記する
-            return false
+            var returnVal = true
+            when (item.itemId) {
+                R.id.saveButton -> {
+                    val displayCategory = _fragmentReportEditBinding.editCategoryAutoComplete.text.toString()
+                    _reportEditViewModel.onCategoryChanged(toCategoryMode(displayCategory, requireContext()))
+                    _reportEditViewModel.onContentChanged(_fragmentReportEditBinding.editContentEditText.text.toString())
+
+                    lifecycleScope.launch {
+                        val result = _reportEditViewModel.saveReport()
+                        if (result) {
+                            // TODO: 新規登録の場合はリスト画面に遷移、編集の場合は詳細画面に遷移
+                        }
+                        else {
+                            updateErrorMessage()
+                        }
+                    }
+                }
+                R.id.deleteButton -> {
+                    // TODO: 削除確認ダイアログを表示、リスト画面に戻る
+                }
+                else -> {
+                    returnVal = false
+                }
+            }
+            return returnVal
         }
     }
 

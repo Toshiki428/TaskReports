@@ -2,6 +2,7 @@ package io.github.toshiki428.taskreports.ui
 
 import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
+import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.MODE_INSERT
 import io.github.toshiki428.taskreports.R
 import io.github.toshiki428.taskreports.data.local.Report
@@ -20,9 +21,16 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     var tempTimeFrom: LocalTime? = null
     @SuppressLint("NewApi")
     var tempTimeTo: LocalTime? = null
+    var tempCategory: CategoryMode? = null
+    var tempContent: String = ""
 
     var logicTimeFromError: Int? = null
     var logicTimeToError: Int? = null
+
+    var requiredTimeFromError: Int? = null
+    var requiredTimeToError: Int? = null
+    var requiredCategoryError: Int? = null
+    var requiredContentError: Int? = null
 
     /**
      * 主キーに該当する作業報告を取得するメソッド。
@@ -79,6 +87,20 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
         validateTimeTo()
     }
 
+    /**
+     * 作業種類の変更をViewModelに反映するメソッド
+     */
+    fun onCategoryChanged(category: CategoryMode?) {
+        tempCategory = category
+    }
+
+    /**
+     * 作業内容の変更をViewModelに反映するメソッド
+     */
+    fun onContentChanged(content: String) {
+        tempContent = content
+    }
+
     @SuppressLint("NewApi")
     private fun validateTimeFrom() {
         logicTimeFromError = null
@@ -117,4 +139,17 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
         }
     }
 
+    private fun validateAllFields(): Boolean {
+        requiredTimeFromError = if (tempTimeFrom == null) R.string.error_field_required_time_from else null
+        requiredTimeToError = if (tempTimeTo == null) R.string.error_field_required_time_to else null
+        requiredCategoryError = if (tempCategory == null) R.string.error_field_required_category else null
+        requiredContentError = if (tempContent.isBlank()) R.string.error_field_required_content else null
+
+        return requiredTimeFromError == null &&
+                requiredTimeToError == null &&
+                requiredCategoryError == null &&
+                requiredContentError == null &&
+                logicTimeFromError == null &&
+                logicTimeToError == null
+    }
 }
