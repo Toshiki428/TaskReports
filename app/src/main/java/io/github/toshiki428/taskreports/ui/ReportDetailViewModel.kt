@@ -11,7 +11,7 @@ class ReportDetailViewModel(private val _repository: ReportRepository) : ViewMod
     /**
      * 主キーに該当する作業報告を取得するメソッド。
      */
-    fun prepareReport() {
+    suspend fun prepareReport() {
         report = _repository.getOneReport(id)
     }
 }

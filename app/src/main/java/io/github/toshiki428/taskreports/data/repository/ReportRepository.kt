@@ -3,13 +3,13 @@ package io.github.toshiki428.taskreports.data.repository
 import android.annotation.SuppressLint
 import android.app.Application
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import io.github.toshiki428.taskreports.CategoryMode
+import io.github.toshiki428.taskreports.MODE_EDIT
+import io.github.toshiki428.taskreports.MODE_INSERT
+import io.github.toshiki428.taskreports.data.local.AppDatabase
 import io.github.toshiki428.taskreports.data.local.Report
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 
 /**
@@ -18,79 +18,57 @@ import java.time.LocalTime
  * @param application アプリケーションオブジェクト。
  */
 class ReportRepository(application: Application) {
-    @SuppressLint("NewApi") // 警告抑制
-    val mockReports = listOf(
-        Report(
-            id = 1L,
-            date = LocalDate.of(2025, 9, 21),
-            timeFrom = LocalTime.of(9, 0),
-            timeTo = LocalTime.of(12, 0),
-            content = "プロジェクトの要件定義とスケジュールの策定",
-            category = CategoryMode.CUSTOMER_SUPPORT,
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        ),
-        Report(
-            id = 2L,
-            date = LocalDate.of(2025, 9, 21),
-            timeFrom = LocalTime.of(13, 0),
-            timeTo = LocalTime.of(17, 30),
-            content = "画面AのUIコンポーネント実装とAPI連携",
-            category = CategoryMode.IMPLEMENTATION,
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        ),
-        Report(
-            id = 3L,
-            date = LocalDate.of(2025, 9, 20),
-            timeFrom = LocalTime.of(10, 0),
-            timeTo = LocalTime.of(11, 30),
-            content = "単体テストの計画とテストケースの作成",
-            category = CategoryMode.DESIGN,
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        ),
-        Report(
-            id = 4L,
-            date = LocalDate.of(2025, 9, 20),
-            timeFrom = LocalTime.of(14, 0),
-            timeTo = LocalTime.of(16, 0),
-            content = "ユーザーマニュアルの草稿作成",
-            category = CategoryMode.DOCUMENTATION,
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        ),
-        Report(
-            id = 5L,
-            date = LocalDate.of(2025, 9, 19),
-            timeFrom = LocalTime.of(9, 30),
-            timeTo = LocalTime.of(18, 0),
-            content = "機能Bのバックエンドロジックとデータベース設計",
-            category = CategoryMode.DESIGN,
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        )
-    )
+    private val _db: AppDatabase = AppDatabase.getDatabase(application)
+
     fun getReportsFlow(listCategory: CategoryMode?): Flow<List<Report>> {
-        // TODO: 後でRoomやDataStoreの実装に置き換える
-        val reportsFlow = flow {
-            emit(mockReports)
+        val reportDAO = _db.reportDAO()
+        val reports = when (listCategory) {
+            null -> reportDAO.findAll()
+            else -> reportDAO.findByCategory(listCategory)
         }
 
-        return reportsFlow.map { reports ->
-            if (listCategory == null) {
-                reports
-            }
-            else {
-                reports.filter { it.category == listCategory }
-            }
-        }
+        return reports
     }
 
-    fun getOneReport(id: Long): Report? {
-        // TODO: 後でRoomやDataStoreの実装に置き換える
-        val report = mockReports.find { it.id == id }
-        return report
+    suspend fun getOneReport(id: Long): Report? {
+        val reportDAO = _db.reportDAO()
+        return reportDAO.findByPK(id)
+    }
+
+    suspend fun saveReport(mode: Int, report: Report): Boolean {
+        val reportDAO = _db.reportDAO()
+        var result = false
+
+        @SuppressLint("NewApi")
+        val now = LocalDateTime.now()
+
+        val newReport = if(mode == MODE_EDIT) {
+            val originalReport = getOneReport(report.id)
+            if (originalReport == null) {
+                return false
+            }
+            report.copy(
+                createdAt = originalReport.createdAt,
+                updatedAt = now
+            )
+        } else {
+            report.copy(createdAt = now, updatedAt = now)
+        }
+
+        if (mode == MODE_INSERT) {
+            val insertedId = reportDAO.insert(newReport)
+            if(insertedId >= 1) {
+                result = true
+            }
+        }
+        else {
+            val updateResult = reportDAO.update(newReport)
+            if(updateResult == 1) {
+                result = true
+            }
+        }
+
+        return result
     }
 
 }

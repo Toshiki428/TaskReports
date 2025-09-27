@@ -8,6 +8,7 @@ import io.github.toshiki428.taskreports.R
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.data.repository.ReportRepository
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel() {
@@ -35,7 +36,7 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     /**
      * 主キーに該当する作業報告を取得するメソッド。
      */
-    fun prepareReport() {
+    suspend fun prepareReport() {
         report = _repository.getOneReport(id)
         if (report != null) {
             val r = report!!
@@ -48,8 +49,22 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     /**
      * 作業報告登録メソッド。
      */
-    fun saveReport(): Boolean {
-        // TODO: Repositoryの保存メソッドを呼び出す
+    suspend fun saveReport(): Boolean {
+        if (validateAllFields()) {
+            @SuppressLint("NewApi")
+            val newReport = Report(
+                id = id,
+                date = tempDate,
+                timeFrom = tempTimeFrom!!,
+                timeTo = tempTimeTo!!,
+                content = tempContent,
+                category = tempCategory!!,
+                createdAt = LocalDateTime.now(),
+                updatedAt = LocalDateTime.now(),
+            )
+            return _repository.saveReport(mode, newReport)
+        }
+
         return false
     }
 
