@@ -190,7 +190,8 @@ class ReportEditFragment : Fragment() {
                     lifecycleScope.launch {
                         val result = _reportEditViewModel.saveReport()
                         if (result) {
-                            // TODO: 新規登録の場合はリスト画面に遷移、編集の場合は詳細画面に遷移
+                            val manager = getParentFragmentManager()
+                            manager.popBackStack()
                         }
                         else {
                             updateErrorMessage()
