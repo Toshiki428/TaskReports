@@ -34,7 +34,19 @@ enum class CategoryMode(val id: Int) {
     /**
      * その他。種類番号は6。
      */
-    OTHER(6)
+    OTHER(6);
+
+    companion object {
+        fun findByCode(categoryCode: Int): CategoryMode? {
+            for (element in CategoryMode.entries) {
+                if (element.id == categoryCode) {
+                    return element
+                }
+            }
+
+            return null
+        }
+    }
 }
 
 fun CategoryMode.toStringResId(): Int {

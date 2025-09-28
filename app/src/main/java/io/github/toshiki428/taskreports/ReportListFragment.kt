@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -18,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.databinding.FragmentReportListBinding
@@ -64,8 +66,14 @@ class ReportListFragment : Fragment() {
         _fragmentReportListBinding.rvReport.adapter = _adapter
 
         lifecycleScope.launch {
-            changeMenuTitle(null)
-            createRecyclerView(null)
+            val preferences = requireContext().dataStore.data.first()
+            val categoryCode = preferences[PREFS_KEY_LIST_CATEGORY]
+            var category: CategoryMode? = null
+            if (categoryCode != null && categoryCode != 0) {
+                category = CategoryMode.findByCode(categoryCode)
+            }
+            changeMenuTitle(category)
+            createRecyclerView(category)
         }
     }
 
@@ -230,6 +238,11 @@ class ReportListFragment : Fragment() {
             }
 
             if (returnValue) {
+                lifecycleScope.launch {
+                    requireContext().dataStore.edit {
+                        settings -> settings[PREFS_KEY_LIST_CATEGORY] = listCategory?.id ?: 0
+                    }
+                }
                 changeMenuTitle(listCategory)
                 createRecyclerView(listCategory)
             }
