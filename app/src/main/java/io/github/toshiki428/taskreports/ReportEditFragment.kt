@@ -1,6 +1,5 @@
 package io.github.toshiki428.taskreports
 
-import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.fragment.app.viewModels
@@ -102,19 +101,16 @@ class ReportEditFragment : Fragment() {
         }
     }
 
-    @SuppressLint("NewApi") // 警告抑制
     private fun setDateEditText(date: LocalDate) {
         val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
         _fragmentReportEditBinding.editDateEditText.setText(date.format(dateFormatter))
     }
 
-    @SuppressLint("NewApi")
     private fun setTimeFromEditText(time: LocalTime) {
         val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         _fragmentReportEditBinding.editTimeFromEditText.setText(time.format(timeFormatter))
     }
 
-    @SuppressLint("NewApi")
     private fun setTimeToEditText(time: LocalTime) {
         val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         _fragmentReportEditBinding.editTimeToEditText.setText(time.format(timeFormatter))
@@ -213,9 +209,7 @@ class ReportEditFragment : Fragment() {
     }
 
     private inner class ShowDatePickerDialogClickListener: View.OnClickListener {
-        @SuppressLint("NewApi")
         override fun onClick(view: View) {
-            @SuppressLint("NewApi")
             val dialog = DatePickerDialog(
                 requireContext(),
                 DatePickerDialogDateSetListener(),
@@ -232,7 +226,6 @@ class ReportEditFragment : Fragment() {
 
     private inner class DatePickerDialogDateSetListener: DatePickerDialog.OnDateSetListener {
         override fun onDateSet(view: DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
-            @SuppressLint("NewApi")
             val selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
             _reportEditViewModel.onDateSelected(selectedDate)
 
@@ -242,7 +235,6 @@ class ReportEditFragment : Fragment() {
     }
 
     private inner class ShowTimePickerDialogClickListener(private val viewId: Int): View.OnClickListener {
-        @SuppressLint("NewApi")
         override fun onClick(view: View) {
             val tempTime = when(viewId) {
                 R.id.editTimeFromEditText -> _reportEditViewModel.tempTimeFrom
@@ -264,7 +256,6 @@ class ReportEditFragment : Fragment() {
 
     private inner class TimePickerDialogDateSetListener(private val viewId: Int): TimePickerDialog.OnTimeSetListener {
         override fun onTimeSet(view: TimePicker?, hourOfDay: Int, minute: Int) {
-            @SuppressLint("NewApi")
             val selectedTime = LocalTime.of(hourOfDay, minute)
             when (viewId) {
                 R.id.editTimeFromEditText -> {

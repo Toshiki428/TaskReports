@@ -1,6 +1,5 @@
 package io.github.toshiki428.taskreports
 
-import android.annotation.SuppressLint
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -153,7 +152,6 @@ class ReportListFragment : Fragment() {
         }
 
 
-        @SuppressLint("NewApi")
         override fun onBindViewHolder(holder: ReportViewHolder, position: Int) {
             val item = _listData[position]
             val formatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")

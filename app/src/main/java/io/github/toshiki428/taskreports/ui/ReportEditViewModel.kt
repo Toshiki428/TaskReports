@@ -1,6 +1,5 @@
 package io.github.toshiki428.taskreports.ui
 
-import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.MODE_INSERT
@@ -16,11 +15,8 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     var id = 0L
     var report: Report? = null
 
-    @SuppressLint("NewApi")
     var tempDate: LocalDate = LocalDate.now()
-    @SuppressLint("NewApi")
     var tempTimeFrom: LocalTime? = null
-    @SuppressLint("NewApi")
     var tempTimeTo: LocalTime? = null
     var tempCategory: CategoryMode? = null
     var tempContent: String = ""
@@ -51,7 +47,6 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      */
     suspend fun saveReport(): Boolean {
         if (validateAllFields()) {
-            @SuppressLint("NewApi")
             val newReport = Report(
                 id = id,
                 date = tempDate,
@@ -118,7 +113,6 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
         tempContent = content
     }
 
-    @SuppressLint("NewApi")
     private fun validateTimeFrom() {
         logicTimeFromError = null
         val now = LocalTime.now()
@@ -134,7 +128,6 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
         }
     }
 
-    @SuppressLint("NewApi")
     private fun validateTimeTo() {
         logicTimeToError = null
         val now = LocalTime.now()

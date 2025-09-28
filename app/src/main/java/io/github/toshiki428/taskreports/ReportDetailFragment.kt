@@ -1,6 +1,5 @@
 package io.github.toshiki428.taskreports
 
-import android.annotation.SuppressLint
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -47,7 +46,6 @@ class ReportDetailFragment : Fragment() {
         lifecycleScope.launch {
             _reportDetailViewModel.prepareReport()
             val report = _reportDetailViewModel.report
-            @SuppressLint("NewApi") // 警告抑制
             if (report != null) {
                 val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
                 _fragmentReportDetailBinding.detailDateValue.text = report.date.format(dateFormatter)

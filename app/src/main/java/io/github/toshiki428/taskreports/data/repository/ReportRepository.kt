@@ -1,6 +1,5 @@
 package io.github.toshiki428.taskreports.data.repository
 
-import android.annotation.SuppressLint
 import android.app.Application
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -39,7 +38,6 @@ class ReportRepository(application: Application) {
         val reportDAO = _db.reportDAO()
         var result = false
 
-        @SuppressLint("NewApi")
         val now = LocalDateTime.now()
 
         val newReport = if(mode == MODE_EDIT) {
