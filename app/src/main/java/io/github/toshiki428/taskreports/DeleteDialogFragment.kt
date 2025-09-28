@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -30,7 +31,8 @@ class DeleteDialogFragment(
                     val parent = requireActivity()
                     val result = _reportEditViewModel.deleteReport()
                     if (result) {
-                        // TODO: リスト画面に遷移
+                        val manager = getParentFragmentManager()
+                        manager.popBackStack(BACKSTACK_ID_LIST, FragmentManager.POP_BACK_STACK_INCLUSIVE)
                     }
                     else {
                         Snackbar.make(parent.findViewById(R.id.main), R.string.error_delete, Snackbar.LENGTH_SHORT).show()
