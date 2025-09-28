@@ -171,7 +171,8 @@ class ReportEditFragment : Fragment() {
      */
     private inner class MenuNavigationOnClickListener: View.OnClickListener {
         override fun onClick(view: View) {
-            // TODO: ナビゲーションアイコンがクリックされた時の処理を追記する
+            val manager = getParentFragmentManager()
+            manager.popBackStack()
         }
     }
 
