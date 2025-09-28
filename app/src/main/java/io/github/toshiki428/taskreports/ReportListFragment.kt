@@ -158,7 +158,13 @@ class ReportListFragment : Fragment() {
             holder.listRowDate.text = item.date.format(formatter)
             val categoryId = item.category.toStringResId()
             holder.listRowCategory.text = holder.itemView.context.getString(categoryId)
-            holder.listRowContent.text = item.content.take(15)
+            val contentWithoutBreaks = item.content.replace("\n", " ")
+            val displayText = if (contentWithoutBreaks.length > 15) {
+                contentWithoutBreaks.take(15) + "..."
+            } else {
+                contentWithoutBreaks
+            }
+            holder.listRowContent.text = displayText
             holder.listRowContent.tag = item.id
         }
 
