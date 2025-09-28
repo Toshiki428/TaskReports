@@ -116,6 +116,13 @@ class ReportListFragment : Fragment() {
     private inner class ReportListCollector: FlowCollector<List<Report>> {
         override suspend fun emit(value: List<Report>) {
             _adapter.changeReportList(value)
+            if (value.isEmpty()) {
+                _fragmentReportListBinding.rvReport.visibility = View.GONE
+                _fragmentReportListBinding.tvEmptyListMessage.visibility = View.VISIBLE
+            } else {
+                _fragmentReportListBinding.rvReport.visibility = View.VISIBLE
+                _fragmentReportListBinding.tvEmptyListMessage.visibility = View.GONE
+            }
         }
     }
 

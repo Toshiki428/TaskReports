@@ -9,6 +9,9 @@
     <!--  登録画面：ページタイトル  -->
     <string name="page_title_insert">作業報告登録</string>
 
+    <!--  リスト画面：メッセージ  -->
+    <string name="msg_list_empty">該当するレポートはありません。</string>
+
     <!--  詳細画面・編集画面：項目ラベル  -->
     <string name="label_date">作業年月日:</string>
     <string name="label_time">作業時刻:</string>
