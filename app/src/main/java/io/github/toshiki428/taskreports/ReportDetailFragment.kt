@@ -47,6 +47,9 @@ class ReportDetailFragment : Fragment() {
             _reportDetailViewModel.prepareReport()
             val report = _reportDetailViewModel.report
             if (report != null) {
+                _fragmentReportDetailBinding.detailGroup.visibility = View.VISIBLE
+                _fragmentReportDetailBinding.noReportText.visibility = View.GONE
+
                 val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
                 _fragmentReportDetailBinding.detailDateValue.text = report.date.format(dateFormatter)
                 val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -55,6 +58,9 @@ class ReportDetailFragment : Fragment() {
                 val categoryId = report.category.toStringResId()
                 _fragmentReportDetailBinding.detailCategoryValue.text = getString(categoryId)
                 _fragmentReportDetailBinding.detailContentValue.text = report.content
+            } else {
+                _fragmentReportDetailBinding.detailGroup.visibility = View.GONE
+                _fragmentReportDetailBinding.noReportText.visibility = View.VISIBLE
             }
         }
     }

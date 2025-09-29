@@ -145,4 +145,23 @@
         app:layout_constraintStart_toEndOf="@+id/detailContentLabel"
         app:layout_constraintTop_toTopOf="@+id/detailContentLabel" />
 
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/detailGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="detailDateLabel,detailDateValue,detailTimeLabel,detailTimeFromValue,detailTimeTilde,detailTimeToValue,detailCategoryLabel,detailCategoryValue,detailContentLabel,detailContentValue" />
+
+    <TextView
+        android:id="@+id/noReportText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/msg_list_empty"
+        android:textSize="18sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
