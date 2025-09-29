@@ -3,6 +3,7 @@ package io.github.toshiki428.taskreports
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
+import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -47,6 +48,7 @@ class ReportDetailFragment : Fragment() {
             _reportDetailViewModel.prepareReport()
             val report = _reportDetailViewModel.report
             if (report != null) {
+                _fragmentReportDetailBinding.detailContentValue.movementMethod = ScrollingMovementMethod()
                 _fragmentReportDetailBinding.detailGroup.visibility = View.VISIBLE
                 _fragmentReportDetailBinding.noReportText.visibility = View.GONE
 
