@@ -2,20 +2,14 @@ package io.github.toshiki428.taskreports.ui
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.Flow
-import io.github.toshiki428.taskreports.CategoryMode
+import kotlinx.coroutines.flow.flatMapLatest
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.data.repository.ReportRepository
 
 class ReportListViewModel(private val _repository: ReportRepository) : ViewModel() {
-    var reportListFlow: Flow<List<Report>> = _repository.getReportsFlow(null)
+    val listCategoryFlow = _repository.listCategoryFlow
 
-    var listCategory: CategoryMode? = null
-
-    /**
-     * 作業報告リストに関して、リストの種類を切り替えるメソッド
-     */
-    fun switchReportList(listCategory: CategoryMode?) {
-        this.listCategory = listCategory
-        reportListFlow = _repository.getReportsFlow(listCategory)
+    val reportListFlow: Flow<List<Report>> = listCategoryFlow.flatMapLatest { category ->
+        _repository.getReportsFlow(category)
     }
 }

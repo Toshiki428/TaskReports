@@ -16,9 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.databinding.FragmentReportListBinding
@@ -39,8 +37,6 @@ class ReportListFragment : Fragment() {
         }
 
     private lateinit var _adapter: ReportListAdapter
-
-    private var _collectingJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -64,34 +60,24 @@ class ReportListFragment : Fragment() {
         _adapter = ReportListAdapter(reportList)
         _fragmentReportListBinding.rvReport.adapter = _adapter
 
-        lifecycleScope.launch {
-            val preferences = requireContext().dataStore.data.first()
-            val categoryCode = preferences[PREFS_KEY_LIST_CATEGORY]
-            var category: CategoryMode? = null
-            if (categoryCode != null && categoryCode != 0) {
-                category = CategoryMode.findByCode(categoryCode)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    _reportListViewModel.reportListFlow.collect(ReportListCollector())
+                }
+
+                launch {
+                    _reportListViewModel.listCategoryFlow.collect { category ->
+                        changeMenuTitle(category)
+                    }
+                }
             }
-            changeMenuTitle(category)
-            createRecyclerView(category)
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _fragmentReportListBindingField = null
-    }
-
-    /**
-     * リスト表示用のデータを生成するメソッド。
-     */
-    private fun createRecyclerView(listCategory: CategoryMode?) {
-        _collectingJob?.cancel()
-        _reportListViewModel.switchReportList(listCategory)
-        _collectingJob = lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                _reportListViewModel.reportListFlow.collect(ReportListCollector())
-            }
-        }
     }
 
     /**
@@ -250,12 +236,10 @@ class ReportListFragment : Fragment() {
 
             if (returnValue) {
                 lifecycleScope.launch {
-                    requireContext().dataStore.edit {
-                        settings -> settings[PREFS_KEY_LIST_CATEGORY] = listCategory?.id ?: 0
+                    requireContext().dataStore.edit { settings ->
+                        settings[PREFS_KEY_LIST_CATEGORY] = listCategory?.id ?: 0
                     }
                 }
-                changeMenuTitle(listCategory)
-                createRecyclerView(listCategory)
             }
             return false
         }

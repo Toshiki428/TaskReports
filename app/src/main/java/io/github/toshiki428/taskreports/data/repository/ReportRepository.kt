@@ -1,13 +1,18 @@
 package io.github.toshiki428.taskreports.data.repository
 
 import android.app.Application
+import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.MODE_EDIT
 import io.github.toshiki428.taskreports.MODE_INSERT
+import io.github.toshiki428.taskreports.PREFS_KEY_LIST_CATEGORY
 import io.github.toshiki428.taskreports.data.local.AppDatabase
 import io.github.toshiki428.taskreports.data.local.Report
+import io.github.toshiki428.taskreports.dataStore
+import java.io.IOException
 import java.time.LocalDateTime
 
 
@@ -78,4 +83,17 @@ class ReportRepository(application: Application) {
         }
         return result
     }
+
+    val listCategoryFlow: Flow<CategoryMode?> = application.dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            val categoryCode = preferences[PREFS_KEY_LIST_CATEGORY] ?: 0
+            CategoryMode.findByCode(categoryCode)
+        }
 }
