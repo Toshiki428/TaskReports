@@ -25,17 +25,17 @@ import java.time.LocalDateTime
 class ReportRepository(application: Application) {
     private val _db: AppDatabase = AppDatabase.getDatabase(application)
 
-    fun getReportsFlow(listCategory: CategoryMode?): Flow<List<Report>> {
+    fun observeReportList(filterByCategory: CategoryMode? = null): Flow<List<Report>> {
         val reportDAO = _db.reportDAO()
-        val reports = when (listCategory) {
+        val reports = when (filterByCategory) {
             null -> reportDAO.findAll()
-            else -> reportDAO.findByCategory(listCategory)
+            else -> reportDAO.findByCategory(filterByCategory)
         }
 
         return reports
     }
 
-    fun getOneReportFlow(id: Long): Flow<Report?> {
+    fun observeReportById(id: Long): Flow<Report?> {
         val reportDAO = _db.reportDAO()
         return reportDAO.findByPK(id)
     }
@@ -47,7 +47,7 @@ class ReportRepository(application: Application) {
         val now = LocalDateTime.now()
 
         val newReport = if(mode == MODE_EDIT) {
-            val originalReport = getOneReportFlow(report.id).first()
+            val originalReport = observeReportById(report.id).first()
             if (originalReport == null) {
                 return false
             }

@@ -34,7 +34,7 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      * 主キーに該当する作業報告を取得するメソッド。
      */
     suspend fun prepareReport() {
-        report = _repository.getOneReportFlow(id).first()
+        report = _repository.observeReportById(id).first()
         if (report != null) {
             val r = report!!
             tempDate = r.date

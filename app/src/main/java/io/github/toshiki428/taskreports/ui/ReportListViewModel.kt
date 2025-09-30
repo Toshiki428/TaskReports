@@ -10,6 +10,6 @@ class ReportListViewModel(private val _repository: ReportRepository) : ViewModel
     val listCategoryFlow = _repository.listCategoryFlow
 
     val reportListFlow: Flow<List<Report>> = listCategoryFlow.flatMapLatest { category ->
-        _repository.getReportsFlow(category)
+        _repository.observeReportList(category)
     }
 }

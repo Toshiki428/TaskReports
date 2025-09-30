@@ -14,7 +14,7 @@ class ReportDetailViewModel(private val _repository: ReportRepository) : ViewMod
         get() = _reportId.value
 
     val reportFlow: Flow<Report?> = _reportId.flatMapLatest { id ->
-        _repository.getOneReportFlow(id)
+        _repository.observeReportById(id)
     }
 
     /**
