@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.MODE_EDIT
@@ -34,7 +35,7 @@ class ReportRepository(application: Application) {
         return reports
     }
 
-    suspend fun getOneReport(id: Long): Report? {
+    fun getOneReportFlow(id: Long): Flow<Report?> {
         val reportDAO = _db.reportDAO()
         return reportDAO.findByPK(id)
     }
@@ -46,7 +47,7 @@ class ReportRepository(application: Application) {
         val now = LocalDateTime.now()
 
         val newReport = if(mode == MODE_EDIT) {
-            val originalReport = getOneReport(report.id)
+            val originalReport = getOneReportFlow(report.id).first()
             if (originalReport == null) {
                 return false
             }

@@ -26,7 +26,7 @@ interface ReportDAO {
      * 主キーで絞り込み
      */
     @Query("SELECT * FROM reports WHERE id = :id")
-    suspend fun findByPK(id: Long): Report?
+    fun findByPK(id: Long): Flow<Report?>
 
     /**
      * 新規登録

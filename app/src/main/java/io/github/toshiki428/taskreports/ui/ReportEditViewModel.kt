@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import io.github.toshiki428.taskreports.CategoryMode
 import io.github.toshiki428.taskreports.MODE_INSERT
 import io.github.toshiki428.taskreports.R
+import kotlinx.coroutines.flow.first
 import io.github.toshiki428.taskreports.data.local.Report
 import io.github.toshiki428.taskreports.data.repository.ReportRepository
 import java.time.LocalDate
@@ -33,7 +34,7 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      * 主キーに該当する作業報告を取得するメソッド。
      */
     suspend fun prepareReport() {
-        report = _repository.getOneReport(id)
+        report = _repository.getOneReportFlow(id).first()
         if (report != null) {
             val r = report!!
             tempDate = r.date

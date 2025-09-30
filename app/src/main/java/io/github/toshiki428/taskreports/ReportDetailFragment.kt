@@ -9,7 +9,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import io.github.toshiki428.taskreports.databinding.FragmentReportDetailBinding
 import io.github.toshiki428.taskreports.ui.ReportDetailViewModel
@@ -42,27 +44,30 @@ class ReportDetailFragment : Fragment() {
         _fragmentReportDetailBinding.detailToolbar.setNavigationOnClickListener(MenuNavigationOnClickListener())
         _fragmentReportDetailBinding.detailToolbar.setOnMenuItemClickListener(MenuItemClickListener())
 
-        _reportDetailViewModel.id = arguments?.getLong(BUNDLE_KEY_ID) ?: 0L
+        val reportId = arguments?.getLong(BUNDLE_KEY_ID) ?: 0L
+        _reportDetailViewModel.setReportId(reportId)
 
-        lifecycleScope.launch {
-            _reportDetailViewModel.prepareReport()
-            val report = _reportDetailViewModel.report
-            if (report != null) {
-                _fragmentReportDetailBinding.detailContentValue.movementMethod = ScrollingMovementMethod()
-                _fragmentReportDetailBinding.detailGroup.visibility = View.VISIBLE
-                _fragmentReportDetailBinding.noReportText.visibility = View.GONE
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                _reportDetailViewModel.reportFlow.collect { report ->
+                    if (report != null) {
+                        _fragmentReportDetailBinding.detailContentValue.movementMethod = ScrollingMovementMethod()
+                        _fragmentReportDetailBinding.detailGroup.visibility = View.VISIBLE
+                        _fragmentReportDetailBinding.noReportText.visibility = View.GONE
 
-                val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
-                _fragmentReportDetailBinding.detailDateValue.text = report.date.format(dateFormatter)
-                val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-                _fragmentReportDetailBinding.detailTimeFromValue.text = report.timeFrom.format(timeFormatter)
-                _fragmentReportDetailBinding.detailTimeToValue.text = report.timeTo.format(timeFormatter)
-                val categoryId = report.category.toStringResId()
-                _fragmentReportDetailBinding.detailCategoryValue.text = getString(categoryId)
-                _fragmentReportDetailBinding.detailContentValue.text = report.content
-            } else {
-                _fragmentReportDetailBinding.detailGroup.visibility = View.GONE
-                _fragmentReportDetailBinding.noReportText.visibility = View.VISIBLE
+                        val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
+                        _fragmentReportDetailBinding.detailDateValue.text = report.date.format(dateFormatter)
+                        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+                        _fragmentReportDetailBinding.detailTimeFromValue.text = report.timeFrom.format(timeFormatter)
+                        _fragmentReportDetailBinding.detailTimeToValue.text = report.timeTo.format(timeFormatter)
+                        val categoryId = report.category.toStringResId()
+                        _fragmentReportDetailBinding.detailCategoryValue.text = getString(categoryId)
+                        _fragmentReportDetailBinding.detailContentValue.text = report.content
+                    } else {
+                        _fragmentReportDetailBinding.detailGroup.visibility = View.GONE
+                        _fragmentReportDetailBinding.noReportText.visibility = View.VISIBLE
+                    }
+                }
             }
         }
     }
@@ -92,7 +97,7 @@ class ReportDetailFragment : Fragment() {
                 R.id.editButton -> {
                     val bundle = Bundle()
                     bundle.putInt(BUNDLE_KEY_MODE, MODE_EDIT)
-                    bundle.putLong(BUNDLE_KEY_ID, _reportDetailViewModel.id)
+                    bundle.putLong(BUNDLE_KEY_ID, _reportDetailViewModel.currentReportId)
                     val manager = getParentFragmentManager()
                     val transaction = manager.beginTransaction()
                     transaction.setReorderingAllowed(true)
