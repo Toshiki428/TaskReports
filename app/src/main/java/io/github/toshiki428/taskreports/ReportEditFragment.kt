@@ -11,9 +11,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.DatePicker
-import android.widget.TimePicker
 import androidx.appcompat.widget.Toolbar
+import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import io.github.toshiki428.taskreports.databinding.FragmentReportEditBinding
 import io.github.toshiki428.taskreports.ui.ReportEditViewModel
@@ -73,92 +75,119 @@ class ReportEditFragment : Fragment() {
         _fragmentReportEditBinding.editTimeToEditText.setOnClickListener(
             ShowTimePickerDialogClickListener(_fragmentReportEditBinding.editTimeToEditText.id)
         )
+        _fragmentReportEditBinding.editCategoryAutoComplete.setOnItemClickListener { _, _, position, _ ->
+            val selectedCategoryString = adapter.getItem(position) ?: ""
+            val category = toCategoryMode(selectedCategoryString, requireContext())
+            _reportEditViewModel.onCategoryChanged(category)
+        }
+        _fragmentReportEditBinding.editContentEditText.addTextChangedListener { text ->
+            _reportEditViewModel.onContentChanged(text.toString())
+        }
+
+        
+        _fragmentReportEditBinding.editCategoryAutoComplete.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                _reportEditViewModel.onCategoryFocusChanged()
+            }
+        }
+        _fragmentReportEditBinding.editContentEditText.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                _reportEditViewModel.onContentFocusChanged()
+            }
+        }
 
         _reportEditViewModel.mode = arguments?.getInt(BUNDLE_KEY_MODE) ?: MODE_INSERT
         _reportEditViewModel.id = arguments?.getLong(BUNDLE_KEY_ID) ?: 0L
 
-        setDateEditText(_reportEditViewModel.tempDate)
-
-        lifecycleScope.launch {
-            _reportEditViewModel.prepareReport()
-            val report = _reportEditViewModel.report
-
-            if (report != null) {
-                setDateEditText(report.date)
-                setTimeFromEditText(report.timeFrom)
-                setTimeToEditText(report.timeTo)
-                val categoryId = report.category.toStringResId()
-                _fragmentReportEditBinding.editCategoryAutoComplete.setText(getString(categoryId), false)
-                _fragmentReportEditBinding.editContentEditText.setText(report.content)
-            }
-
-            if (_reportEditViewModel.mode == MODE_INSERT) {
-                _fragmentReportEditBinding.editToolbar.setTitle(R.string.page_title_insert)
-                val menu = _fragmentReportEditBinding.editToolbar.menu
-                val deleteMenu = menu.findItem(R.id.deleteButton)
-                deleteMenu.isVisible = false
+        if (_reportEditViewModel.mode == MODE_EDIT) {
+            lifecycleScope.launch {
+                _reportEditViewModel.prepareReport()
             }
         }
-    }
 
-    private fun setDateEditText(date: LocalDate) {
-        val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
-        _fragmentReportEditBinding.editDateEditText.setText(date.format(dateFormatter))
-    }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    _reportEditViewModel.date.collect { date ->
+                        val dateFormatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
+                        _fragmentReportEditBinding.editDateEditText.setText(date.format(dateFormatter))
+                    }
+                }
+                launch {
+                    _reportEditViewModel.timeFrom.collect { time ->
+                        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+                        _fragmentReportEditBinding.editTimeFromEditText.setText(time?.format(timeFormatter) ?: "")
+                    }
+                }
+                launch {
+                    _reportEditViewModel.timeTo.collect { time ->
+                        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+                        _fragmentReportEditBinding.editTimeToEditText.setText(time?.format(timeFormatter) ?: "")
+                    }
+                }
+                launch {
+                    _reportEditViewModel.category.collect { category ->
+                        if (category != null) {
+                            val categoryId = category.toStringResId()
+                            _fragmentReportEditBinding.editCategoryAutoComplete.setText(getString(categoryId), false)
+                        }
+                    }
+                }
+                launch {
+                    _reportEditViewModel.content.collect { content ->
+                        if (_fragmentReportEditBinding.editContentEditText.text.toString() != content) {
+                            _fragmentReportEditBinding.editContentEditText.setText(content)
+                        }
+                    }
+                }
 
-    private fun setTimeFromEditText(time: LocalTime) {
-        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-        _fragmentReportEditBinding.editTimeFromEditText.setText(time.format(timeFormatter))
-    }
+                launch {
+                    _reportEditViewModel.contentErrorStateFlow.collect { errorId ->
+                        _fragmentReportEditBinding.editContentLayout.apply {
+                            this.error = errorId?.let { getString(it) }
+                            this.isErrorEnabled = errorId != null
+                        }
+                    }
+                }
+                launch {
+                    _reportEditViewModel.categoryErrorStateFlow.collect { errorId ->
+                        _fragmentReportEditBinding.editCategoryLayout.apply {
+                            this.error = errorId?.let { getString(it) }
+                            this.isErrorEnabled = errorId != null
+                        }
+                    }
+                }
+                launch {
+                    _reportEditViewModel.timeFromErrorStateFlow.collect { errorId ->
+                        _fragmentReportEditBinding.editTimeFromLayout.apply {
+                            this.error = errorId?.let { getString(it) }
+                            this.isErrorEnabled = errorId != null
+                        }
+                    }
+                }
+                launch {
+                    _reportEditViewModel.timeToErrorStateFlow.collect { errorId ->
+                        _fragmentReportEditBinding.editTimeToLayout.apply {
+                            this.error = errorId?.let { getString(it) }
+                            this.isErrorEnabled = errorId != null
+                        }
+                    }
+                }
 
-    private fun setTimeToEditText(time: LocalTime) {
-        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-        _fragmentReportEditBinding.editTimeToEditText.setText(time.format(timeFormatter))
-    }
-
-    private fun updateErrorMessage() {
-        val logicTimeFromError = _reportEditViewModel.logicTimeFromError
-        val requiredTimeFromError = _reportEditViewModel.requiredTimeFromError
-        if (logicTimeFromError != null) {
-            _fragmentReportEditBinding.editTimeFromLayout.error = getString(logicTimeFromError)
-        }
-        else if (requiredTimeFromError != null) {
-            _fragmentReportEditBinding.editTimeFromLayout.error = getString(requiredTimeFromError)
-        }
-        else {
-            _fragmentReportEditBinding.editTimeFromLayout.error = null
-            _fragmentReportEditBinding.editTimeFromLayout.isErrorEnabled = false
-        }
-
-        val logicTimeToError = _reportEditViewModel.logicTimeToError
-        val requiredTimeToError = _reportEditViewModel.requiredTimeToError
-        if (logicTimeToError != null) {
-            _fragmentReportEditBinding.editTimeToLayout.error = getString(logicTimeToError)
-        }
-        else if (requiredTimeToError != null) {
-            _fragmentReportEditBinding.editTimeToLayout.error = getString(requiredTimeToError)
-        }
-        else {
-            _fragmentReportEditBinding.editTimeToLayout.error = null
-            _fragmentReportEditBinding.editTimeToLayout.isErrorEnabled = false
-        }
-
-        val categoryError = _reportEditViewModel.requiredCategoryError
-        if (categoryError != null) {
-            _fragmentReportEditBinding.editCategoryLayout.error = getString(categoryError)
-        }
-        else {
-            _fragmentReportEditBinding.editCategoryLayout.error = null
-            _fragmentReportEditBinding.editCategoryLayout.isErrorEnabled = false
+                launch {
+                    val saveButton = _fragmentReportEditBinding.editToolbar.menu.findItem(R.id.saveButton)
+                    _reportEditViewModel.isSaveEnableStateFlow.collect { isEnabled ->
+                        saveButton.isEnabled = isEnabled
+                    }
+                }
+            }
         }
 
-        val contentError = _reportEditViewModel.requiredContentError
-        if (contentError != null) {
-            _fragmentReportEditBinding.editContentLayout.error = getString(contentError)
-        }
-        else {
-            _fragmentReportEditBinding.editContentLayout.error = null
-            _fragmentReportEditBinding.editContentLayout.isErrorEnabled = false
+        if (_reportEditViewModel.mode == MODE_INSERT) {
+            _fragmentReportEditBinding.editToolbar.setTitle(R.string.page_title_insert)
+            val menu = _fragmentReportEditBinding.editToolbar.menu
+            val deleteMenu = menu.findItem(R.id.deleteButton)
+            deleteMenu.isVisible = false
         }
     }
 
@@ -180,18 +209,11 @@ class ReportEditFragment : Fragment() {
             var returnVal = true
             when (item.itemId) {
                 R.id.saveButton -> {
-                    val displayCategory = _fragmentReportEditBinding.editCategoryAutoComplete.text.toString()
-                    _reportEditViewModel.onCategoryChanged(toCategoryMode(displayCategory, requireContext()))
-                    _reportEditViewModel.onContentChanged(_fragmentReportEditBinding.editContentEditText.text.toString())
-
                     lifecycleScope.launch {
                         val result = _reportEditViewModel.saveReport()
                         if (result) {
                             val manager = getParentFragmentManager()
                             manager.popBackStack()
-                        }
-                        else {
-                            updateErrorMessage()
                         }
                     }
                 }
@@ -213,9 +235,9 @@ class ReportEditFragment : Fragment() {
             val dialog = DatePickerDialog(
                 requireContext(),
                 DatePickerDialogDateSetListener(),
-                _reportEditViewModel.tempDate.year,
-                _reportEditViewModel.tempDate.monthValue - 1,
-                _reportEditViewModel.tempDate.dayOfMonth
+                _reportEditViewModel.date.value.year,
+                _reportEditViewModel.date.value.monthValue - 1,
+                _reportEditViewModel.date.value.dayOfMonth
             )
             val today = LocalDate.now()
             val todayMillis = today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -228,47 +250,46 @@ class ReportEditFragment : Fragment() {
         override fun onDateSet(view: DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
             val selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
             _reportEditViewModel.onDateSelected(selectedDate)
-
-            setDateEditText(_reportEditViewModel.tempDate)
-            updateErrorMessage()
         }
     }
 
     private inner class ShowTimePickerDialogClickListener(private val viewId: Int): View.OnClickListener {
         override fun onClick(view: View) {
-            val tempTime = when(viewId) {
-                R.id.editTimeFromEditText -> _reportEditViewModel.tempTimeFrom
-                else -> _reportEditViewModel.tempTimeTo
+            var timeWasSet = false
+            val tempTime = when (viewId) {
+                R.id.editTimeFromEditText -> _reportEditViewModel.timeFrom.value
+                else -> _reportEditViewModel.timeTo.value
             }
-
             val currentTime = tempTime ?: LocalTime.now()
 
             val dialog = TimePickerDialog(
                 requireContext(),
-                TimePickerDialogDateSetListener(viewId),
+                { _, hourOfDay, minute ->
+                    val selectedTime = LocalTime.of(hourOfDay, minute)
+                    when (viewId) {
+                        R.id.editTimeFromEditText -> {
+                            _reportEditViewModel.onTimeFromSelected(selectedTime)
+                        }
+                        else -> {
+                            _reportEditViewModel.onTimeToSelected(selectedTime)
+                        }
+                    }
+                    timeWasSet = true
+                },
                 currentTime.hour,
                 currentTime.minute,
                 true
             )
-            dialog.show()
-        }
-    }
 
-    private inner class TimePickerDialogDateSetListener(private val viewId: Int): TimePickerDialog.OnTimeSetListener {
-        override fun onTimeSet(view: TimePicker?, hourOfDay: Int, minute: Int) {
-            val selectedTime = LocalTime.of(hourOfDay, minute)
-            when (viewId) {
-                R.id.editTimeFromEditText -> {
-                    _reportEditViewModel.onTimeFromSelected(selectedTime)
-                    setTimeFromEditText(selectedTime)
-                }
-                else -> {
-                    _reportEditViewModel.onTimeToSelected(selectedTime)
-                    setTimeToEditText(selectedTime)
+            dialog.setOnDismissListener {
+                if (!timeWasSet) {
+                    when (viewId) {
+                        R.id.editTimeFromEditText -> _reportEditViewModel.onTimeFromFocusChanged()
+                        else -> _reportEditViewModel.onTimeToFocusChanged()
+                    }
                 }
             }
-
-            updateErrorMessage()
+            dialog.show()
         }
     }
 }
