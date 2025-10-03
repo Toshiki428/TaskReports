@@ -23,6 +23,8 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
     var mode = MODE_INSERT
     var id = 0L
 
+    private var report: Report? = null
+
     private val _date = MutableStateFlow(LocalDate.now())
     val date: StateFlow<LocalDate> = _date.asStateFlow()
 
@@ -168,13 +170,13 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      * 編集モードの場合、既存のレポートを読み込んでStateFlowを初期化する
      */
     suspend fun prepareReport() {
-        val report = _repository.observeReportById(id).first()
+        report = _repository.observeReportById(id).first()
         if (report != null) {
-            _date.value = report.date
-            _timeFrom.value = report.timeFrom
-            _timeTo.value = report.timeTo
-            _category.value = report.category
-            _content.value = report.content
+            _date.value = report!!.date
+            _timeFrom.value = report!!.timeFrom
+            _timeTo.value = report!!.timeTo
+            _category.value = report!!.category
+            _content.value = report!!.content
         }
     }
 
@@ -199,9 +201,8 @@ class ReportEditViewModel(private val _repository: ReportRepository) : ViewModel
      * 作業報告削除メソッド
      */
     suspend fun deleteReport(): Boolean {
-        val report = _repository.observeReportById(id).first()
         if (report != null) {
-            return _repository.deleteReport(report)
+            return _repository.deleteReport(report!!)
         }
         return false
     }
